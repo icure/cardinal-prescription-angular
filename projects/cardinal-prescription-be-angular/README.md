@@ -1,146 +1,203 @@
-# Cardinal Prescription Angular Component 🇧🇪
+# Cardinal Prescription Angular
 
-This is a **Belgian-specific** Angular application for healthcare professionals to **manage electronic prescriptions**.  
-It integrates iCure's APIs —  `@icure/be-fhc-lite-api`, `@icure/cardinal-be-sam-sdk`, and `@icure/medication-sdk` — to streamline:
+![ui-component](https://img.shields.io/badge/ui--component-1f6feb)
+![belgium](https://img.shields.io/badge/belgium-d97706)
+![cardinal](https://img.shields.io/badge/cardinal-7c3aed)
+![e-prescription](https://img.shields.io/badge/e--prescription-7c3aed)
+![sam](https://img.shields.io/badge/sam-7c3aed)
+![angular](https://img.shields.io/badge/angular-555555)
+![typescript](https://img.shields.io/badge/typescript-555555)
+[![npm version](https://img.shields.io/npm/v/@icure/cardinal-prescription-be-angular)](https://www.npmjs.com/package/@icure/cardinal-prescription-be-angular)
 
-- Practitioner certificate management
-- Medication search
-- Electronic prescription creation & editing
-- Prescription overview & sending
-- Printing of prescriptions
+Angular components that let healthcare professionals search for medicines, create electronic prescriptions, and send and print them.
 
-**This component is designed for integration with [Belgium’s SAM platform](https://www.samportal.be/nl/sam/documentation)** and can easily be embedded into other medical software projects as a drop-in feature for prescription management.
+> [!NOTE]
+> This library works with the Belgian SAM medicines database and Recip-e.
 
-## Table of Contents
+![The window to create a prescription, with dosage, duration and dates](https://raw.githubusercontent.com/icure/cardinal-prescription-angular/main/docs/images/create-prescription.png)
 
-- [About iCure and Cardinal](#about-icure-and-cardinal)
+## Contents
+
 - [Features](#features)
-- [Technologies](#technologies)
-- [Prerequisites](#prerequisites)
-- [Getting Started](#getting-started)
-- [Available Components and How to Use Them](#available-components-and-how-to-use-them)
-- [Available Services and How to Use Them](#available-services-and-how-to-use-them)
-- [SAM and Recip-e Requirements](#sam-and-recip-e-requirements)
-- [Medications of Interest for Tests](#medications-of-interest-for-tests)
-- [Example Demo Application](#example-demo-application)
-- [Documentation for an End-User](#documentation-for-an-end-user)
-
-## About iCure and Cardinal
-
-![iCure logo](https://raw.githubusercontent.com/icure/cardinal-prescription-angular/main/public/assets/icure.svg
-)
-
-[iCure](https://icure.com/en/) is the company that provides a **secure, end-to-end encrypted backend-as-a-service** for Health-Tech, allowing companies to build fully compliant medical solutions faster.
-
-![Cardinal logo](https://raw.githubusercontent.com/icure/cardinal-prescription-angular/main/public/assets/cardinal.svg
-)
-
-[Cardinal](https://cardinalsdk.com/en) is iCure’s backend platform that provides data management, security, and interoperability features. *In this project, we do not use the Cardinal backend directly — we integrate with iCure's public API to access its SAM and FHC features.*
-
-[Free Health Connector (FHC)](https://icure.com/en/products/cardinal-free-health-connector/)
-The Cardinal Free Health Connector (FHC) is iCure’s open-source implementation of Belgium’s eHealth infrastructure. It
-enables secure, standards-based connections to government and regional healthcare systems
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Quick start](#quick-start)
+- [Components](#components)
+- [Services](#services)
+- [Run the demo](#run-the-demo)
+- [Before going to production](#before-going-to-production)
+- [Related projects](#related-projects)
+- [Help](#help)
+- [License](#license)
 
 ## Features
 
-- Designed specifically for Belgian healthcare professionals
-- Practitioner certificate upload & verification
-- Medication search powered by iCure's SAM SDK
-- Create, edit, list, send, and print prescriptions
-- Structured and unstructured posology support
-- Interacts with Recip-e to send prescriptions
-- Ready to integrate into medical apps
-- Secure token and certificate storage in IndexedDB
-- Fully internationalized with on-demand translation (French, Dutch, German, English)
+- **Certificate management**: save the eHealth certificate in the browser, encrypted with its password.
+- **Medication search**: find medicines in SAM v2, with prices, reimbursement, supply problems and safety information.
+- **Prescription creation**: write structured or free-text posology, with suggestions, standard dosages and cheaper alternatives.
+- **Sending**: send prescriptions to Recip-e through the [Freehealth Connector](https://github.com/icure/freehealth-connector) (FHC).
+- **Printing**: show and print the proof of electronic prescription for the patient.
+- **Languages**: French, Dutch, German and English.
 
-## Technologies
+For healthcare professionals, the [user guide](https://github.com/icure/cardinal-prescription-angular/blob/main/docs/user-guide.md) explains how to create a prescription step by step.
 
-- **Angular 19.x Standalone components**
-- **iCure SDKs** ( `@icure/be-fhc-lite-api`, `@icure/cardinal-be-sam-sdk`, `@icure/medication-sdk`)
-- **RxJS** for reactive data handling
-- **IndexedDB** for token & certificate persistence
-- **SCSS** for component styles
-- **TypeScript** for strict typing
-- **ESLint + Prettier** for code style & linting
-- **UUID.js** for unique identifiers
-- **jsBarcode** for barcode generation in printed prescriptions
+## Requirements
 
-## Prerequisites
+- An Angular application. The library is built and tested with Angular 19.
+- An iCure account for a healthcare professional, to access SAM. In the [Cockpit](https://cockpit.icure.dev), [create the healthcare professional](https://docs.icure.com/cockpit/how-to/how-to-manage-hcp#creating-an-hcp), then [generate an authentication token](https://docs.icure.com/cockpit/how-to/how-to-manage-hcp#generating-an-authentication-token).
+- A valid eHealth certificate (acceptance or production), to send prescriptions
 
-Before starting, make sure you have:
+## Installation
 
-- **Node.js v16+ and Yarn** installed
-- A **valid Belgian practitioner certificate file** that you can load into the app
-- The **practitioner credentials** for iCure authentication — these must be generated on your side.  
-  You can do this inside your application using the `@icure/cardinal-sdk` for a more scalable approach (we will add How-To), or via the iCure Cockpit (we recommend this only for testing purposes or for very small projects):
-  - [Create a HCP in Cockpit](https://docs.icure.com/cockpit/how-to/how-to-manage-hcp#creating-an-hcp)
-  - [Generate the authentication token for the HCP](https://docs.icure.com/cockpit/how-to/how-to-manage-hcp#generating-an-authentication-token)  
-    Once generated, you will need the HCP’s email address and the authentication token.
-- **Patient** and **healthcare professional** information to populate prescriptions
-- A valid **Free Health Connector URL**, which depends on the certificate you use: for the acceptance certificate, use `https://fhcacc.icure.cloud`, and for the production certificate, use `https://fhcprd.icure.cloud`.
-- A valid **iCure URL** that will be used for SAM. You should use: `https://api.icure.cloud`.
-- **Vendor** and **SamPackage**
-
-```html
-const practitionerCredentials = {
-username: 'xxx@xxx.com',
-password: 'xxxxxxxxxxx',
-}
-const ICURE_URL = 'https://api.icure.cloud'
-const FHC_URL = 'https://fhcacc.icure.cloud'
-const CARDINAL_PRESCRIPTION_LANGUAGE = 'fr'
-
-const vendor = {
-vendorName: 'vendorName',
-vendorEmail: 'support@test.be',
-vendorPhone: '+3200000000',
-}
-const samPackage = {
-packageName: 'test[test/1.0]-freehealth-connector',
-packageVersion: '1.0]-freehealth-connector',
-}
-```
-
-## Getting started
-
-### Install the library:
+With npm:
 
 ```bash
-yarn add @icure/cardinal-prescription-be-angular
+npm install @icure/cardinal-prescription-be-angular
 ```
+
+With Yarn, also add the packages that the library needs:
 
 ```bash
-npm i @icure/cardinal-prescription-be-angular
+yarn add @icure/cardinal-prescription-be-angular @icure/be-fhc-lite-api@0.6.6 @icure/cardinal-be-sam-sdk@^0.0.1 @icure/medication-sdk@0.0.22 jsbarcode@^3.11.6 uuid@^11.0.0
 ```
 
-## Available Components and How to Use Them
-This library provides modular, standalone Angular components to integrate Belgian prescription workflows into your app.
+## Quick start
 
-### `<cardinal-practitioner-certificate />`
-Handles practitioner certificate upload, decryption, and validation.
+This component connects to SAM, searches for medicines and creates prescriptions:
+
+```typescript
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { CardinalBeSamSdk, Credentials } from '@icure/cardinal-be-sam-sdk';
+import {
+  MedicationSearchComponent,
+  MedicationType,
+  PrescribedMedicationType,
+  PrescriptionModalComponent,
+  SamSdkService,
+  TranslationService,
+} from '@icure/cardinal-prescription-be-angular';
+
+@Component({
+  selector: 'app-prescriptions',
+  standalone: true,
+  imports: [CommonModule, MedicationSearchComponent, PrescriptionModalComponent],
+  template: `
+    <cardinal-medication-search *ngIf="ready" [deliveryEnvironment]="'P'" (addPrescription)="onSelect($event)" />
+
+    <cardinal-prescription-modal
+      *ngIf="medication"
+      [modalTitle]="'New prescription'"
+      [medicationToPrescribe]="medication"
+      [alternativeCheapMedications]="alternatives"
+      (handleSubmit)="onSubmit($event)"
+      (handleCancel)="medication = undefined" />
+
+    <p>Prescriptions: {{ prescriptions.length }}</p>
+  `,
+})
+export class PrescriptionsComponent implements OnInit {
+  private samSdkService = inject(SamSdkService);
+  private translationService = inject(TranslationService);
+  private cdr = inject(ChangeDetectorRef);
+
+  ready = false;
+  medication?: MedicationType;
+  alternatives: MedicationType[] = [];
+  prescriptions: PrescribedMedicationType[] = [];
+
+  async ngOnInit() {
+    this.translationService.setLanguage('en'); // 'fr', 'nl', 'de' or 'en'
+
+    const sdk = await CardinalBeSamSdk.initialize(
+      undefined,
+      'https://api.icure.cloud',
+      new Credentials.UsernamePassword('your-email', 'your-authentication-token')
+    );
+    this.samSdkService.setSdk(sdk.sam);
+    this.ready = true;
+    this.cdr.markForCheck();
+  }
+
+  // The event contains the medicine and its cheaper alternatives
+  onSelect([medication, alternatives]: [MedicationType, MedicationType[]]) {
+    this.medication = medication;
+    this.alternatives = alternatives;
+  }
+
+  onSubmit(newPrescriptions: PrescribedMedicationType[]) {
+    this.prescriptions = [...this.prescriptions, ...newPrescriptions];
+    this.medication = undefined;
+  }
+}
+```
+
+Use the email address of the healthcare professional and their authentication token. Do not commit these values.
+
+For the complete flow (certificate, search, prescription, sending and printing), see [`home.component.ts`](https://github.com/icure/cardinal-prescription-angular/blob/main/src/app/home/home.component.ts) and [`home.component.html`](https://github.com/icure/cardinal-prescription-angular/blob/main/src/app/home/home.component.html) in the demo app.
+
+## Components
+
+All components are standalone: add them to the `imports` of your own component.
+
+| Component                          | Selector                            | Purpose                                                 |
+| ---------------------------------- | ----------------------------------- | ------------------------------------------------------- |
+| `PractitionerCertificateComponent` | `cardinal-practitioner-certificate` | Saves the eHealth certificate and asks for its password |
+| `MedicationSearchComponent`        | `cardinal-medication-search`        | Searches for medicines in SAM                           |
+| `PrescriptionModalComponent`       | `cardinal-prescription-modal`       | Creates or modifies a prescription                      |
+| `PrescriptionListComponent`        | `cardinal-prescription-list`        | Lists the prescriptions, with send and print buttons    |
+| `PrintPrescriptionModalComponent`  | `cardinal-print-prescription-modal` | Shows a printable version of the sent prescriptions     |
+
+### Certificate
 
 ```html
 <cardinal-practitioner-certificate
-[hcp]="hcp"
-[certificateUploaded]="certificateUploaded"
-[certificateValid]="certificateValid"
-[errorWhileVerifyingCertificate]="errorMessage"
-(onUploadCertificate)="handleCertificateUpload($event)"
-></cardinal-practitioner-certificate>
+  [hcp]="hcp"
+  [certificateUploaded]="certificateUploaded"
+  [certificateValid]="certificateValid"
+  [errorWhileVerifyingCertificate]="errorMessage"
+  (onUploadCertificate)="onUploadCertificate($event)" />
 ```
 
-### `<cardinal-medication-search />`
-Displays a medication search interface using SAM. Triggers an event when a medication is selected for prescription.
+The component encrypts the certificate and saves it in the browser. The event contains the password: use it to [check the certificate](#fhcservice).
+
+The library reads the prescriber's national number (SSIN) from the name of the certificate file. Keep the original name, which contains `SSIN=`.
+
+### Medication search
 
 ```html
-<cardinal-medication-search
-  [deliveryEnvironment]="'P'"
-  (addPrescription)="onCreatePrescription($event)"
-></cardinal-medication-search>
+<cardinal-medication-search [deliveryEnvironment]="'P'" (addPrescription)="onSelect($event)" />
 ```
 
-### `<cardinal-prescription-list />`
-Lists created prescriptions and exposes actions to send, modify, print, or delete them.
+The values of `deliveryEnvironment` are `P` (public), `A` (ambulatory), `H` (hospital) and `R` (residential care).
+
+### Create or modify a prescription
+
+To create a prescription, pass `medicationToPrescribe`:
+
+```html
+<cardinal-prescription-modal
+  [modalTitle]="'New prescription'"
+  [medicationToPrescribe]="medication"
+  [alternativeCheapMedications]="alternatives"
+  [standardDosageContext]="{ ageInYears: 30, weightInKg: 70 }"
+  (handleSubmit)="onSubmit($event)"
+  (handleCancel)="onClose()" />
+```
+
+The `standardDosageContext` is optional. It selects the standard dosages for the age and weight of the patient.
+
+To modify a prescription, pass `prescriptionToModify` instead:
+
+```html
+<cardinal-prescription-modal
+  [modalTitle]="'Modify the prescription'"
+  [prescriptionToModify]="prescription"
+  (handleSubmit)="onSubmitModified($event)"
+  (handleCancel)="onClose()" />
+```
+
+### Prescription list
 
 ```html
 <cardinal-prescription-list
@@ -151,248 +208,131 @@ Lists created prescriptions and exposes actions to send, modify, print, or delet
   (handleDeletePrescription)="onDelete($event)"
   (sendPrescriptions)="onSend()"
   (printPrescriptions)="onPrint()"
-  (sendAndPrintPrescriptions)="onSendAndPrint()"
-></cardinal-prescription-list>
+  (sendAndPrintPrescriptions)="onSendAndPrint()" />
 ```
 
-### `<cardinal-prescription-modal />`
-Modal for creating or modifying prescriptions with structured/unstructured posology.
-
-```html
-<cardinal-prescription-modal
-  [modalTitle]="'New prescription'"
-  [medicationToPrescribe]="medication"
-  (handleSubmit)="onSubmit($event)"
-  (handleCancel)="onClose()"
-></cardinal-prescription-modal>
-```
-
-### `<cardinal-print-prescription-modal />`
-Generates a printable PDF view of one or more prescriptions.
+### Print
 
 ```html
 <cardinal-print-prescription-modal
   [prescribedMedications]="prescriptions"
   [prescriber]="hcp"
   [patient]="patient"
-  (onCloseModal)="onClosePrintModal()"
-></cardinal-print-prescription-modal>
+  (onCloseModal)="onClosePrintModal()" />
 ```
 
-## Available Services and How to Use Them
-These services can be injected in your Angular components or other services to handle backend logic, certificates, and translation.
+Only sent prescriptions are printed.
 
-### `SamSdkService`
-Wraps the iCure SAM SDK. Manages SDK instance and exposes SAM search/version APIs.
+## Services
 
-```ts
-import { CardinalBeSamSdk, Credentials } from '@icure/cardinal-be-sam-sdk';
+| Service                                | Purpose                                                   |
+| -------------------------------------- | --------------------------------------------------------- |
+| `SamSdkService`                        | Holds the SAM connection and gives the SAM version        |
+| `FhcService`                           | Checks the certificate and sends prescriptions to Recip-e |
+| `IndexedDbTokenStoreService`           | Creates the token store that `FhcService` needs           |
+| `UploadPractitionerCertificateService` | Saves and reads the certificate in the browser            |
+| `TranslationService`                   | Sets the language and translates texts                    |
 
-constructor(private samSdkService: SamSdkService) {}
+### FhcService
 
-const instance = await CardinalBeSamSdk.initialize(
-  undefined,
-  this.ICURE_URL,
-  new Credentials.UsernamePassword(
-    USER_NAME,
-    PASSWORD
-  )
-);
+Check the certificate, then send a prescription:
 
-await samSdkService.setSdk(instance.sam);
-const samVersion = await samSdkService.getSamVersion();
-```
+```typescript
+import { inject } from '@angular/core';
+import { HealthcareParty, Patient } from '@icure/be-fhc-lite-api';
+import {
+  FhcService,
+  IndexedDbTokenStoreService,
+  PrescribedMedicationType,
+  SamSdkService,
+} from '@icure/cardinal-prescription-be-angular';
 
-### `FhcService`
-Handles interactions with the iCure Free Health Connector (FHC) API, including certificate verification and prescription sending.
+const FHC_URL = 'https://fhcacc.icure.cloud';
+const vendor = { vendorName: 'Your company', vendorEmail: 'support@example.com', vendorPhone: '+3200000000' };
+const samPackage = { packageName: 'test[test/1.0]-freehealth-connector', packageVersion: '1.0-freehealth-connector' };
 
-```ts
-constructor(private fhcService: FhcService) {}
+export class PrescriptionSender {
+  private fhcService = inject(FhcService);
+  private samSdkService = inject(SamSdkService);
+  private tokenStoreService = inject(IndexedDbTokenStoreService);
 
-await fhcService.sendRecipe(
-  FHC_URL,
-  samVersion!,
-  vendor,
-  package,
-  hcp,
-  patient,
-  medication,
-  passphrase!,
-  indexedDbTokenStore!
-);
-```
+  async checkAndSend(hcp: HealthcareParty, patient: Patient, prescription: PrescribedMedicationType, password: string) {
+    const db = await this.tokenStoreService.open();
+    const tokenStore = this.tokenStoreService.getTokenStore(db);
 
-### `UploadPractitionerCertificateService`
-Provides helper methods for encrypting, decrypting, saving, and validating practitioner certificates using IndexedDB.
+    const validation = await this.fhcService.validateDecryptedCertificate(hcp, password, tokenStore, FHC_URL);
+    if (!validation.status) throw new Error(validation.error?.en ?? 'The certificate is not valid');
 
-```ts
-constructor(private certificateService: UploadPractitionerCertificateService) {}
+    const samVersion = await this.samSdkService.getSamVersion();
+    if (!samVersion) throw new Error('The SAM version is not available');
 
-const db = await this.certificateService.openCertificatesDatabase();
-await this.certificateService.loadCertificateInformation(
-  this.db,
-  this.hcp.ssin!
-);
-
-```
-
-### `TranslationService`
-Handles translations based on a predefined dictionary and active language. Set and get the app’s language. Supports `fr - French`, `en - English`, `nl - Dutch`, and `de - German`.
-```ts
-constructor(private translationService: TranslationService) {}
-
-ngOnInit() {
-  this.translationService.setLanguage('fr');
-  const lang = this.translationService.getCurrentLanguage();
+    const result = await this.fhcService.sendRecipe(
+      FHC_URL,
+      samVersion,
+      vendor,
+      samPackage,
+      hcp,
+      patient,
+      prescription,
+      password,
+      tokenStore
+    );
+    return { ...prescription, rid: result[0]?.rid }; // The RID identifies the prescription in Recip-e
+  }
 }
-
-const label = translationService.translate('prescription.createTitle');
 ```
 
-## SAM and Recip-e requirements
+The prescriber (`hcp`) needs an SSIN and a NIHII number.
 
-When the prescriber selects a medication, this application integrates with the SAMv2 database to provide all up-to-date metadata. This includes:
+## Run the demo
 
-* Links to the leaflet & SPC.
-* Special status indicators:
+You need Node.js 20.11 or later (or 22 or later) and Yarn 4.
 
-  * Black triangle (additional monitoring).
-  * RMA material links.
-  * DHPC communications.
-  * Temporary supply problems.
-  * End of commercialization or future commercialization.
-  * VMP group information and switch statuses.
-  * Conditions of delivery/prescription and risk minimization messages.
-  * Reimbursement details (chapters, categories, extra reimbursement for youth contraception).
-
-More information is available on the [SAM portal](https://www.samportal.be/nl/sam/documentation).
-
-## Medications of interest for tests
-
-#### Commercialization & supply problems
-
-* `Polydexa 10 mg/ml`
-* `Crestor`
-* `Cisplatine Teva 1 mg/ml inf. sol. (conc.) i.v. vial 50 ml`
-
-#### Future commercialization
-
-* `Kaftrio` (black triangle)
-* `Increlex` (black/orange triangle)
-
-#### Doping status
-
-* `Ultiva`
-* `Rapifen`
-
-#### Black triangle (additional monitoring), RMA
-
-* `Increlex`
-
-> 💡**Note:**
-> This module is built for integration with [Belgium’s SAM platform](https://www.samportal.be/nl/sam/documentation), is modular, and can be easily adapted for use in other medical solutions.
-
-## Example: Demo Application
-
-To see the full working version, you can clone the GitHub repository and run the included demo app.
-
-``` bash
-git clone https://github.com/icure/cardinal-prescription-angular
+```bash
+git clone https://github.com/icure/cardinal-prescription-angular.git
 cd cardinal-prescription-angular
 yarn install
-ng serve
 ```
 
->Make sure to set up your .env variables or hardcode your credentials and HCP/Patient data for testing.
+In `src/app/home/home.component.ts`, write your own `practitionerCredentials`, and set your test `patient` and `hcp` (the prescriber). Do not commit these values.
 
-# Documentation for an End-User
+Build the library, then start the demo:
 
-This guide explains how to use the **Cardinal Prescription Angular Component** step by step.  
-Here is a little video guide on how to do that 🎥
+```bash
+yarn build cardinal-prescription-be-angular
+yarn start
+```
 
-![Cardinal Prescription Angular Component Video Guide](https://raw.githubusercontent.com/icure/cardinal-prescription-angular/main/public/assets/how_to_create_prescription.gif
-)
+Open `http://localhost:4200`.
 
----
+### Medicines to test with
 
-## How to Use the Cardinal Prescription Angular Component
+| Case                                        | Medicines                                                                                   |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Commercialization or supply problems        | `Polydexa 10 mg/ml`, `Crestor`, `Cisplatine Teva 1 mg/ml inf. sol. (conc.) i.v. vial 50 ml` |
+| Future commercialization                    | `Kaftrio`, `Increlex`                                                                       |
+| Doping status                               | `Ultiva`, `Rapifen`                                                                         |
+| Additional monitoring (black triangle), RMA | `Increlex`                                                                                  |
 
-This module allows you to search for medications, create prescriptions, and provide patients with printed copies.
+## Before going to production
 
----
+- **Certification**: you need to pass the SAM and Recip-e certification to use this library in production. See the [SAM documentation](https://www.samportal.be/nl/sam/documentation).
+- **FHC address**: use `https://fhcacc.icure.cloud` with an acceptance certificate, and `https://fhcprd.icure.cloud` with a production certificate.
+- **Vendor details**: replace the test vendor and package values with your own.
 
-## Main Components
+## Related projects
 
-The interface includes:
-- **eHealth certificate upload** (to securely sign prescriptions)
-- **Drug search** (by medication name)
-- **List of search results** (medications, molecules, or homeopathic products)
-- **Prescription form** (create or edit a prescription)
-- **Prescription list** (all created or sent prescriptions)
-- **Print window** (generate a patient copy)
+- [cardinal-prescription-react](https://github.com/icure/cardinal-prescription-react): the React version
+- [cardinal-prescription-svelte](https://github.com/icure/cardinal-prescription-svelte): the Svelte version
+- [freehealth-connector](https://github.com/icure/freehealth-connector): the connector to the Belgian eHealth platform
 
----
+## Help
 
-## Searching for a Drug
+- [Cardinal documentation](https://docs.icure.com/)
+- [Discord community](https://discord.gg/eJzV864ahA)
+- Bugs: [open an issue](https://github.com/icure/cardinal-prescription-angular/issues)
+- Other questions: [contact@icure.com](mailto:contact@icure.com)
 
-1. Enter the **drug name** in the search bar.
-2. The system will show a list of matching products.
+## License
 
-Each result includes **short information** (if available):
-- Label and active substance
-- Price
-- Icons with explanations, e.g.:
-  - Black triangle → additional monitoring
-  - Risk minimisation measures
-  - Doping / narcotic status
-  - Generic substitution required
-  - Temporary supply problem
-  - Start or end of commercialisation
-  - Supply and prescribing conditions
-  - Reimbursement status
-
-You can also open **extended information**:
-- Active substance(s)
-- Drug group
-- References (CBIP, patient leaflet, SPC, RMA, DHPC)
-- Reimbursement, delivery terms, supply issues, commercialisation dates
-
----
-
-## Creating a Prescription
-
-To create a new prescription:
-
-1. **Upload your eHealth certificate** and enter your password.
-2. **Search** for the medication by name.
-3. **Select** the correct drug from the results.
-4. A prescription form will open.
-
-**Required fields:**
-- Drug name
-- Dosage
-- Duration (number of units)
-- Start date of treatment
-- End date (if applicable)
-- Number of prescriptions (how many repeats)
-- Permitted substitution (yes/no)
-
-**Optional fields:**
-- Patient instructions (e.g. “take after meals”)
-- Reimbursement instructions
-- Visibility options (for doctor or pharmacy)
-
-5. Click **Save**.
-6. To **send** the prescription, click **Edit → Send**.
-7. To **print** a patient copy, click **Print → Confirm**.
-
----
-
-## Prescription List
-
-- Shows both **new** and **sent** prescriptions.
-- Sent prescriptions include a **RID code** for identification.
-
----
-
-👉 With these steps, you can quickly search, prescribe, and provide patients with the necessary documentation.  
+MIT
